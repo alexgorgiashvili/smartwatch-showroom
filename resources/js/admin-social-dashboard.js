@@ -371,22 +371,25 @@ async function loadProductImagesForSelection(productId, selectedUrl = '', autoSe
 
         if (!images.length) {
             gallery.innerHTML = '';
-            emptyState.textContent = 'No images found with the current filters.';
+            emptyState.textContent = 'ამ პროდუქტს სურათები ჯერ არ აქვს. ატვირთე ახალი ფოტო ან გახსენი მედია მენეჯერი.';
             emptyState.classList.remove('d-none');
             return [];
         }
 
-        gallery.innerHTML = images.map((img) => `
+        gallery.innerHTML = images.map((img, index) => {
+            const label = img.alt_ka || img.alt_en || (img.is_primary ? 'მთავარი სურათი' : `პროდუქტის სურათი №${index + 1}`);
+            return `
             <div class="col-6 col-md-4 col-xl-3">
-                <button type="button" class="btn p-0 border rounded overflow-hidden w-100 text-start sd-product-image-item" data-url="${esc(toAbsoluteUrl(img.url))}" title="სურათის არჩევა">
-                    <img src="${esc(toAbsoluteUrl(img.thumbnail_url || img.url))}" alt="Product image" class="w-100 d-block" style="height:120px;object-fit:cover;">
+                <button type="button" class="btn p-0 border rounded overflow-hidden w-100 text-start sd-product-image-item" data-url="${esc(toAbsoluteUrl(img.url))}" title="${esc(label)} — სურათის არჩევა">
+                    <img src="${esc(toAbsoluteUrl(img.thumbnail_url || img.url))}" alt="${esc(label)}" class="w-100 d-block" style="height:120px;object-fit:cover;" loading="lazy" decoding="async">
                     <span class="d-flex justify-content-between align-items-center px-2 py-1 bg-white small">
-                        <span class="text-truncate">${img.is_primary ? 'მთავარი სურათი' : 'პროდუქტის სურათი'}</span>
+                        <span class="text-truncate">${esc(label)}</span>
                         ${img.is_primary ? '<span class="badge bg-primary">Primary</span>' : ''}
                     </span>
                 </button>
             </div>
-        `).join('');
+        `;
+        }).join('');
 
         gallery.querySelectorAll('.sd-product-image-item').forEach((item) => {
             item.addEventListener('click', () => {
@@ -715,7 +718,7 @@ function ensureSocialImageManager() {
         }, 'image/jpeg', 0.85);
     });
 
-    socialImageManagerState.open = ({ targetInput, productId, onApply }) => {
+    socialImageManagerState.open = ({ targetInput, productId, onApply, startOnUpload = false }) => {
         socialImageManagerState.targetUrlInput = targetInput;
         socialImageManagerState.getProductId = typeof productId === 'function' ? productId : () => productId || '';
         socialImageManagerState.onApply = onApply || null;
@@ -727,6 +730,13 @@ function ensureSocialImageManager() {
 
         modalEl.removeAttribute('inert');
         socialImageManagerState.modal?.show();
+        if (startOnUpload) {
+            const uploadTab = modalEl.querySelector('#upload-tab');
+            const Tab = getBootstrap()?.Tab;
+            if (uploadTab && Tab) {
+                Tab.getOrCreateInstance(uploadTab).show();
+            }
+        }
         loadGallery(true);
     };
 
@@ -792,8 +802,11 @@ function renderPostForm(postId) {
                 <div class="d-flex justify-content-between align-items-center mb-2">
                     <label class="form-label small fw-bold mb-0">პროდუქტის სურათები</label>
                     <div class="d-flex gap-2">
-                        <button type="button" class="btn btn-outline-primary btn-sm" id="sd-product-images-manager-btn">
+                        <button type="button" class="btn btn-outline-secondary btn-sm" id="sd-product-images-manager-btn">
                             <i data-feather="image" style="width:12px;height:12px;"></i> მედია მენეჯერი
+                        </button>
+                        <button type="button" class="btn btn-primary btn-sm" id="sd-product-image-upload-btn">
+                            <i data-feather="upload" style="width:12px;height:12px;"></i> ახალი ფოტოს ატვირთვა
                         </button>
                     </div>
                 </div>
@@ -863,6 +876,7 @@ async function initPostForm(postId) {
     const previewImageBtn = $('#sd-form-preview-image');
     const imageManagerBtn = $('#sd-form-image-manager');
     const productManagerBtn = $('#sd-product-images-manager-btn');
+    const productImageUploadBtn = $('#sd-product-image-upload-btn');
 
     ensureSocialImageManager();
 
@@ -880,12 +894,13 @@ async function initPostForm(postId) {
         toggleMedia();
     }
 
-    const openImageManager = () => {
+    const openImageManager = (startOnUpload = false) => {
         if (!imageUrlEl) return;
         ensureSocialImageManager();
         socialImageManagerState.open?.({
             targetInput: imageUrlEl,
             productId: () => productEl?.value || '',
+            startOnUpload,
             onApply: (url) => {
                 if (imageUrlEl) imageUrlEl.value = toAbsoluteUrl(url);
                 updateSelectedImagePreview();
@@ -905,6 +920,7 @@ async function initPostForm(postId) {
     });
     imageManagerBtn?.addEventListener('click', () => openImageManager());
     productManagerBtn?.addEventListener('click', () => openImageManager());
+    productImageUploadBtn?.addEventListener('click', () => openImageManager(true));
     productEl?.addEventListener('change', async () => {
         const productId = productEl.value || '';
         await loadProductImagesForSelection(productId, imageUrlEl?.value || '', true);

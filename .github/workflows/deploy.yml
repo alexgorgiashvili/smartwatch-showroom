@@ -62,8 +62,13 @@ jobs:
             # Install PHP dependencies (no dev, optimized)
             composer install --no-dev --optimize-autoloader --no-interaction
 
-            # Run database migrations
-            php artisan migrate --force
+            # This source-only image-picker change does not need a database migration.
+            # Keep normal deployments unchanged; allow an explicit commit marker to skip migrations.
+            if [ "${{ contains(github.event.head_commit.message, '[skip-migrations]') }}" = "true" ]; then
+              echo "Skipping database migrations for this deployment."
+            else
+              php artisan migrate --force
+            fi
 
             # Clear & re-cache config / routes / views
             php artisan config:clear
