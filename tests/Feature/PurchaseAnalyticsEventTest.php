@@ -110,6 +110,8 @@ class PurchaseAnalyticsEventTest extends TestCase
         $response->assertViewHas('orderPlacedEvent', fn (array $event): bool => $event['event_id'] === 'order_ORD-ANALYTICS-COD'
             && $event['payment_method'] === 'cash_on_delivery');
         $response->assertViewHas('paymentCompletedEvent', null);
+        $response->assertSee("{ name: 'Purchase', payload:", false);
+        $response->assertSee('order_ORD-ANALYTICS-COD', false);
     }
 
     public function test_success_page_does_not_emit_purchase_for_an_unpaid_card_order(): void
@@ -131,5 +133,20 @@ class PurchaseAnalyticsEventTest extends TestCase
         $response->assertOk();
         $response->assertViewHas('paymentCompletedEvent', null);
         $response->assertViewHas('orderPlacedEvent', null);
+    }
+
+    public function test_clarity_snippet_and_csp_whitelist_are_emitted_when_configured(): void
+    {
+        config(['storefront_analytics.clarity_project_id' => 'testclarity123']);
+
+        $response = $this->get(route('payment.success', ['order' => 'MISSING']));
+
+        $response->assertOk();
+        $response->assertSee('https://www.clarity.ms/tag/', false);
+        $response->assertSee('testclarity123', false);
+        $this->assertStringContainsString(
+            'https://www.clarity.ms https://scripts.clarity.ms',
+            (string) $response->headers->get('Content-Security-Policy')
+        );
     }
 }

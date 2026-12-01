@@ -84,6 +84,7 @@ class CartController extends Controller
         ];
 
         $request->session()->put('cart', $cart);
+        app(\App\Services\Analytics\StorefrontAttribution::class)->record($request, 'add_to_cart', $variant->product_id, $variant->id);
 
         $newCount = $snapshot->roughCount($request);
 

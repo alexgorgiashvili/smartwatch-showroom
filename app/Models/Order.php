@@ -44,6 +44,11 @@ class Order extends Model
         'gift_groups',
         'gift_packaging_amount',
         'gift_discount_amount',
+        'meta_tracking_context',
+    ];
+
+    protected $hidden = [
+        'meta_tracking_context',
     ];
 
     protected $casts = [
@@ -56,6 +61,7 @@ class Order extends Model
         'gift_groups' => 'array',
         'gift_packaging_amount' => 'decimal:2',
         'gift_discount_amount' => 'decimal:2',
+        'meta_tracking_context' => 'array',
     ];
 
     public function items(): HasMany

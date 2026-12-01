@@ -44,6 +44,7 @@
 
         const events = [
             @if (!empty($orderPlacedEvent))
+            { name: 'Purchase', payload: @json($orderPlacedEvent), custom: false },
             { name: 'order_placed', payload: @json($orderPlacedEvent), custom: true },
             @endif
             @if (!empty($paymentCompletedEvent))

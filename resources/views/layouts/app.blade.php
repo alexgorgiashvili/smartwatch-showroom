@@ -65,8 +65,10 @@
         $gtmSecondaryId = config('storefront_analytics.gtm_secondary_id');
         $gtmIds = array_values(array_unique(array_filter([$gtmId, $gtmSecondaryId])));
         $metaPixelId = config('storefront_analytics.meta_pixel_id');
+        $clarityProjectId = config('storefront_analytics.clarity_project_id');
         $analyticsFlashEvent = session('analytics_event');
         $shouldLoadMetaPixel = filled($metaPixelId) && ! app()->environment('local');
+        $shouldLoadClarity = filled($clarityProjectId) && ! app()->environment('local');
     @endphp
 
     @foreach ($gtmIds as $containerId)
@@ -90,6 +92,16 @@
         'https://connect.facebook.net/en_US/fbevents.js');
         fbq('init', @js($metaPixelId));
         fbq('track', 'PageView');
+    </script>
+    @endif
+
+    @if ($shouldLoadClarity)
+    <script>
+        (function(c,l,a,r,i,t,y){
+            c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+            t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+            y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+        })(window, document, "clarity", "script", @js($clarityProjectId));
     </script>
     @endif
 

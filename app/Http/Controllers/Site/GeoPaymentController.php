@@ -116,7 +116,10 @@ class GeoPaymentController extends Controller
                 'gift_groups' => $this->giftGroupMetadata($giftGroups),
                 'gift_packaging_amount' => (float) $summary['packaging_total'],
                 'gift_discount_amount' => (float) $summary['discount_total'],
+                'meta_tracking_context' => app(\App\Services\Analytics\MetaConversionsApiService::class)->captureRequestContext($request),
             ]);
+
+            app(\App\Services\Analytics\StorefrontAttribution::class)->attachOrder($request, $order);
 
             foreach ($lineItems as $lineItem) {
                 OrderItem::create([

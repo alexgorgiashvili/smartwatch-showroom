@@ -9,6 +9,8 @@
         <div><h4 class="mb-3 mb-md-0">AI ტრაფიკის ანალიტიკა</h4></div>
     </div>
 
+    @include('admin.ai-analytics.campaigns')
+
     <!-- Stats Cards -->
     <div class="row g-3 mb-3">
         <div class="col-md-3">

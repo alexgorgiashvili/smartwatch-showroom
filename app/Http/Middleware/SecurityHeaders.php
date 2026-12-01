@@ -85,12 +85,16 @@ class SecurityHeaders
             ? " http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*"
             : '';
 
+        $clarityScriptSources = config('storefront_analytics.clarity_project_id')
+            ? ' https://www.clarity.ms https://scripts.clarity.ms'
+            : '';
+
         $policies = [
             // Default policy for all resource types not explicitly specified
             "default-src 'self'",
 
             // Script policy
-            "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.googletagmanager.com https://connect.facebook.net{$localSocketSources}",
+            "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.googletagmanager.com https://connect.facebook.net{$clarityScriptSources}{$localSocketSources}",
 
             // Style policy
             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.bunny.net https://cdnjs.cloudflare.com{$localHttpSources}",

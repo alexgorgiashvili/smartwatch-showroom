@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Events\OrderCreated;
 use App\Events\PaymentCompleted;
+use App\Listeners\SendMetaPurchaseConversion;
 use App\Listeners\SendOrderSmsNotification;
 use App\Listeners\SendOrderTelegramNotification;
 use Illuminate\Auth\Events\Registered;
@@ -24,10 +25,12 @@ class EventServiceProvider extends ServiceProvider
         OrderCreated::class => [
             SendOrderSmsNotification::class,
             SendOrderTelegramNotification::class,
+            SendMetaPurchaseConversion::class,
         ],
         PaymentCompleted::class => [
             SendOrderSmsNotification::class,
             SendOrderTelegramNotification::class,
+            SendMetaPurchaseConversion::class,
         ],
     ];
 
